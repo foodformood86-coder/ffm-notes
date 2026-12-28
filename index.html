@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://api.anthropic.com https://sheets.googleapis.com https://www.googleapis.com https://oauth2.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>FFM Notes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FFM Notes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a1838">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141118);--ink:light-dark(#18141c,#f2edf4);--mut:light-dark(#5f5866,#b3aab9);--card:light-dark(#f4f0f6,#201a27);--line:light-dark(#ddd5e2,#3a3142);--deep:#2a1838;--hot:#e0472f;--hot2:light-dark(#c23a24,#ff7a62);--ok:light-dark(#1f7a4d,#5fd39a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+header{background:var(--deep);color:#fff;padding:calc(22px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+.wrap{max-width:1000px;margin:0 auto}
+header h1{font-size:36px}
+header p{margin:6px 0 16px;color:#d9cce3;max-width:60ch}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#e9def0;border:0;border-radius:12px 12px 0 0;padding:12px 14px;font:600 16px system-ui,sans-serif;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:24px max(16px,env(safe-area-inset-left)) calc(60px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right))}
+section[hidden]{display:none}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 4px}
+input,select,textarea{width:100%;font:16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mt{margin-top:10px}.mt2{margin-top:14px}.mt3{margin-top:22px}.full{grid-column:1/-1}
+button.b,label.b{border:0;border-radius:999px;padding:11px 20px;font:600 16px system-ui,sans-serif;min-height:44px;cursor:pointer;background:var(--card);color:var(--ink)}
+label.b{display:inline-flex;align-items:center;margin:0}
+button.p{background:var(--hot);color:#fff}
+button.b:disabled{opacity:.55;cursor:wait}
+button.rec[aria-pressed=true]{background:var(--hot2);color:#fff}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+.box{background:var(--card);border-radius:16px;padding:18px;margin-top:18px}
+.box h2{font-size:24px;margin-bottom:10px}
+.ess{font-size:18px;margin:0 0 12px;padding-left:20px}
+.act{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;background:var(--bg)}
+.act h3{font-size:18px;margin-bottom:8px}
+.tag{display:inline-block;font:600 13px system-ui,sans-serif;padding:2px 10px;border-radius:999px;background:var(--deep);color:#fff;margin-right:6px}
+.msg{margin:8px 0 0;font-size:15px}
+.msg.err{color:var(--hot2)}.msg.ok{color:var(--ok)}
+.msg a{color:inherit}
+.list{list-style:none;padding:0;margin:14px 0 0}
+.list li button{width:100%;text-align:start;background:var(--card);border:0;border-radius:12px;padding:12px 14px;margin-bottom:8px;color:var(--ink);font:16px system-ui,sans-serif;cursor:pointer;min-height:44px}
+.list b{display:block}
+.list small{color:var(--mut)}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.banner{background:var(--card);border-left:4px solid var(--hot);padding:10px 14px;border-radius:8px;margin-bottom:16px}
+.banner[hidden]{display:none}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+code{overflow-wrap:anywhere;background:var(--bg);padding:1px 6px;border-radius:6px}
+ol.steps{padding-left:20px;margin:8px 0 0}
+ol.steps li{margin-bottom:6px}
+@media (prefers-reduced-motion:no-preference){button.b{transition:filter .15s}button.b:hover{filter:brightness(1.08)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>FFM Notes</h1>
+  <p>Tes conversations résumées, rangées, et les suites à donner en un clic.</p>
+  <nav role="tablist">
+    <button role="tab" data-tab="new" aria-selected="true">Nouvelle note</button>
+    <button role="tab" data-tab="notes" aria-selected="false">Mes notes</button>
+    <button role="tab" data-tab="ask" aria-selected="false">Question</button>
+    <button role="tab" data-tab="set" aria-selected="false">Réglages</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div id="banner" class="banner" hidden></div>
+
+  <section id="tab-new">
+    <div class="grid">
+      <div><label for="modele">Modèle de résumé</label>
+        <select id="modele">
+          <option>Appel organisateur / lieu</option>
+          <option>Appel booker</option>
+          <option>Réunion prod (cachets)</option>
+          <option>Note libre</option>
+        </select></div>
+      <div><label for="inter">Interlocuteur</label><input id="inter" placeholder="Nom, structure"></div>
+      <div><label for="date">Date de l'échange</label><input id="date" type="date"></div>
+    </div>
+    <div class="mt2">
+      <label for="trans">Transcription de la conversation</label>
+      <textarea id="trans" rows="10" placeholder="Colle ici la transcription, dicte, ou importe un fichier texte."></textarea>
+      <div class="row mt">
+        <button class="b rec" id="mic" aria-pressed="false" hidden>Dicter</button>
+        <label class="b" for="file">Importer un fichier texte</label>
+        <input id="file" type="file" accept=".txt,.md,.srt,.vtt,text/*" hidden>
+        <button class="b p" id="go">Résumer</button>
+        <button class="b" id="clr">Effacer la transcription</button>
+      </div>
+      <p class="hint">Sur iPhone, le micro du clavier permet aussi de dicter. Pense à prévenir ton interlocuteur que tu enregistres.</p>
+      <p class="msg" id="goMsg"></p>
+    </div>
+
+    <div class="box" id="result" hidden>
+      <h2 id="rTitle"></h2>
+      <ul class="ess" id="rEss"></ul>
+      <label for="md">Résumé (tu peux le corriger avant d'enregistrer)</label>
+      <textarea id="md" rows="14"></textarea>
+      <div class="row mt">
+        <button class="b p" id="save">Enregistrer la note</button>
+        <button class="b" id="dl">Exporter en fichier</button>
+        <button class="b" id="drop">Abandonner ce résumé</button>
+      </div>
+      <p class="msg" id="saveMsg"></p>
+      <h2 class="mt3">Actions proposées</h2>
+      <p class="hint">Vérifie et corrige chaque action. Rien ne part sans ton clic.</p>
+      <div id="acts"></div>
+    </div>
+  </section>
+
+  <section id="tab-notes" hidden>
+    <label for="q">Rechercher dans mes notes</label>
+    <input id="q" placeholder="Nantes, booker, cachet…">
+    <p class="msg" id="notesMsg"></p>
+    <ul class="list" id="list"></ul>
+    <div class="box" id="detail" hidden>
+      <h2 id="dTitle"></h2>
+      <p class="hint" id="dMeta"></p>
+      <div class="pre" id="dBody"></div>
+      <details class="mt"><summary>Transcription</summary><div class="pre" id="dTrans"></div></details>
+      <div class="row mt2">
+        <button class="b p" id="dOpen">Rouvrir pour corriger ou valider les actions</button>
+        <button class="b" id="dDl">Exporter en fichier</button>
+        <button class="b" id="dClose">Fermer</button>
+        <button class="b" id="dDel">Supprimer la note</button>
+      </div>
+      <p class="msg" id="dMsg"></p>
+      <p class="hint">« Supprimer la note » l'efface définitivement de cet appareil.</p>
+    </div>
+  </section>
+
+  <section id="tab-ask" hidden>
+    <label for="question">Ta question</label>
+    <textarea id="question" rows="3" placeholder="Quel cachet m'a proposé la salle de Nantes ? Qu'est-ce que le booker devait m'envoyer ?"></textarea>
+    <div class="row mt"><button class="b p" id="askGo">Demander</button></div>
+    <p class="hint">Claude cherche dans les notes de cet appareil, et dans le tableau des concerts si Google est connecté.</p>
+    <div class="box pre" id="answer" hidden></div>
+  </section>
+
+  <section id="tab-set" hidden>
+    <div class="box" style="margin-top:0">
+      <h2>Claude (résumés et questions)</h2>
+      <div class="grid">
+        <div><label for="sKey">Clé API Claude</label><input id="sKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"></div>
+        <div><label for="sModel">Modèle</label>
+          <select id="sModel">
+            <option value="claude-opus-5-6">Claude Opus 5.6 — meilleure qualité (conseillé)</option>
+            <option value="claude-sonnet-5-6">Claude Sonnet 5.6 — environ deux fois moins cher</option>
+            <option value="claude-haiku-5-5">Claude Haiku 5.5 — le moins cher</option>
+          </select></div>
+      </div>
+      <div class="row mt"><button class="b" id="sTestKey">Tester la clé</button></div>
+      <p class="msg" id="sKeyMsg"></p>
+      <p class="hint">La clé se crée sur platform.claude.com (compte distinct de l'abonnement Claude, paiement à l'usage). Elle reste sur cet appareil et n'est envoyée qu'à Anthropic. Les transcriptions partent chez Anthropic pour être résumées.</p>
+    </div>
+
+    <div class="box">
+      <h2>Google (tableau des concerts)</h2>
+      <div class="grid">
+        <div class="full"><label for="sClient">Identifiant client OAuth Google</label><input id="sClient" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…apps.googleusercontent.com"></div>
+        <div><label for="sSheet">Identifiant du tableau des concerts</label><input id="sSheet" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div><label for="sArch">Identifiant du dossier « Archive tableurs »</label><input id="sArch" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      </div>
+      <div class="row mt">
+        <button class="b" id="sGoogle">Se connecter à Google</button>
+        <button class="b" id="sTestSheet">Tester l'accès au tableau</button>
+        <button class="b" id="sLogout" hidden>Se déconnecter de Google</button>
+      </div>
+      <p class="msg" id="sGoogleMsg"></p>
+      <details class="mt"><summary>Comment obtenir l'identifiant client</summary>
+        <ol class="steps">
+          <li>Sur console.cloud.google.com, crée un projet, puis active « Google Sheets API » et « Google Drive API ».</li>
+          <li>Dans « Écran de consentement OAuth » : type Externe, mode Test, et ajoute ton adresse Google comme utilisateur test.</li>
+          <li>Dans « Identifiants » : crée un « ID client OAuth » de type « Application Web ».</li>
+          <li>Dans « URI de redirection autorisés », colle exactement : <code id="sRedirect"></code></li>
+          <li>Copie l'ID client obtenu dans le champ ci-dessus.</li>
+        </ol>
+        <p class="hint">La connexion dure une heure ; l'app te redemande de te connecter ensuite. Elle n'écrit dans le tableau qu'après ton clic sur « Valider », et toujours après une copie de sauvegarde.</p>
+      </details>
+    </div>
+
+    <div class="row mt2"><button class="b p" id="sSave">Enregistrer les réglages</button></div>
+    <p class="msg" id="sMsg"></p>
+
+    <div class="box">
+      <h2>Sauvegarde et transfert</h2>
+      <p class="hint" style="margin-top:0">Les notes sont stockées sur cet appareil uniquement : le Mac et l'iPhone ont chacun les leurs. Exporte régulièrement une sauvegarde ; tu peux l'importer sur l'autre appareil pour y retrouver tes notes et tes réglages (la clé API n'est jamais exportée).</p>
+      <div class="row mt">
+        <button class="b" id="sExport">Exporter toutes les notes</button>
+        <label class="b" for="sImport">Importer une sauvegarde</label>
+        <input id="sImport" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="msg" id="sIoMsg"></p>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
